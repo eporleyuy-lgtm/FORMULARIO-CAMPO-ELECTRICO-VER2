@@ -154,6 +154,11 @@
       background-color: var(--bg-sub);
     }
 
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     button.primary {
       background-color: var(--accent);
       color: #ffffff;
@@ -173,6 +178,25 @@
       max-width: 1040px;
       margin: 1.15rem auto 3rem auto;
       padding: 0 1.25rem;
+    }
+
+    .aula-badge-bar {
+      background-color: var(--accent-soft);
+      color: var(--text);
+      border: 1.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .aula-badge-bar.visible {
+      display: flex;
     }
 
     .meta-bar {
@@ -201,6 +225,84 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 0.25rem 0.75rem;
+      font-weight: 600;
+    }
+
+    .team-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--field);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .team-card.visible {
+      display: block;
+    }
+
+    .team-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .team-header h3 {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .team-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.5rem;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .mate-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      min-height: 44px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mate-item:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
+    }
+
+    .mate-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mate-item.checked {
+      border-color: var(--field);
+      background-color: var(--ok-bg);
       font-weight: 600;
     }
 
@@ -489,7 +591,7 @@
   </style>
 </head>
 <body>
-  <!-- Ventana emergente previa al ingreso -->
+  <!-- Ventana emergente previa al ingreso (solo si se abre fuera del Aula Virtual) -->
   <div class="modal-backdrop" id="identModal" role="dialog" aria-modal="true" aria-labelledby="identTitle">
     <div class="modal-card">
       <div style="font-size:0.86rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem;">
@@ -497,12 +599,16 @@
       </div>
       <h2 id="identTitle">Bienvenido · Identificación previa al formulario</h2>
       <p>
-        Completa tus datos si ingresas desde CREA o Google Classroom, o elige <strong>Entrar sin registrar</strong> para explorar el formulario de inmediato.
+        Completa tus datos si ingresas desde CREA, Google Classroom o de forma independiente, o elige <strong>Entrar sin registrar</strong> para explorar el formulario de inmediato.
       </p>
       <div class="form-grid">
         <label class="field-lbl">
           Nombre y apellido
           <input type="text" id="inputNombre" placeholder="Ej.: Lucía Ferreira" />
+        </label>
+        <label class="field-lbl">
+          Cédula (opcional)
+          <input type="text" id="inputCI" inputmode="numeric" placeholder="Sin puntos ni guion" />
         </label>
         <label class="field-lbl">
           Grupo / Curso
@@ -544,11 +650,11 @@
       </div>
 
       <div class="guide-section">
-        <h3>Cómo se usa en clase, CREA y Classroom</h3>
+        <h3>Integración con el Aula Virtual (CURSO3ROEMS), CREA y Classroom</h3>
         <ul>
-          <li><strong>Acceso abierto o guiado:</strong> La ventana inicial permite entrar con o sin registro; desde el encabezado puedes cambiar la orientación o editar datos en cualquier momento.</li>
-          <li><strong>Parámetros por URL:</strong> Puedes pasar <code>nombre</code>, <code>curso</code>, <code>grupo</code>, <code>orientacion</code>, <code>actividad</code> y <code>tarea</code> desde CREA o Classroom.</li>
-          <li><strong>Respaldo, comprobante y ticket en PDF:</strong> Al calificar, se envía el registro a la planilla conectada por Apps Script, se genera el código de comprobante y se descarga el <strong>ticket en PDF</strong> con los esquemas, consignas, respuestas y retroalimentación.</li>
+          <li><strong>Conexión automática con el Aula Virtual:</strong> Al abrir el recurso desde el Aula con sesión iniciada, lee <code>ci</code>, <code>nombre</code>, <code>grupo</code>, <code>tarea</code>, <code>api</code> y <code>companeros</code>, omite la ventana inicial y acredita la nota a todo el equipo.</li>
+          <li><strong>Modo libre o externo:</strong> Si se abre directamente desde un enlace o desde CREA/Classroom sin sesión del Aula, muestra la ventana de identificación opcional y permite descargar el ticket en PDF.</li>
+          <li><strong>Respaldo y ticket en PDF:</strong> Al calificar, envía el registro con <code>action: "guardar_evaluacion"</code>, genera el código de comprobante y descarga el <strong>ticket en PDF</strong> con los esquemas, consignas, respuestas y retroalimentación.</li>
         </ul>
       </div>
 
@@ -576,9 +682,15 @@
   </header>
 
   <main>
+    <div class="aula-badge-bar" id="aulaBadgeBar">
+      <span>🎓 <strong>Conectado con el Aula Virtual:</strong> Tu calificación se registrará automáticamente en tu historial y en el de los compañeros que marques.</span>
+      <span id="aulaCiBadge" style="font-weight:700;"></span>
+    </div>
+
     <div class="meta-bar">
       <div class="meta-tags">
         <span class="meta-chip">Estudiante: <span id="chipEstudiante">Exploración libre</span></span>
+        <span class="meta-chip" id="chipCiWrap" style="display:none;">CI: <span id="chipCI"></span></span>
         <span class="meta-chip">Curso: <span id="chipCurso">3.º EMS</span></span>
         <span class="meta-chip">Grupo: <span id="chipGrupo">3.º CT</span></span>
         <span class="meta-chip">Escala: <strong>0 a 10</strong></span>
@@ -587,6 +699,18 @@
       </div>
       <button type="button" id="btnEditarIdent">✏️ Datos / Grupo</button>
     </div>
+
+    <!-- Bloque opcional de compañeros de equipo (visible cuando llega ?companeros= desde el Aula Virtual) -->
+    <section class="team-card" id="teamCard" aria-label="Compañeros de equipo">
+      <div class="team-header">
+        <h3>👥 Trabajo en equipo (opcional)</h3>
+        <span class="meta-chip" id="teamCountBadge">Trabajo individual</span>
+      </div>
+      <p class="team-sub">
+        Si resolviste esta actividad junto a compañeros de tu grupo, márcalos aquí para que reciban la misma calificación automáticamente en el Aula Virtual:
+      </p>
+      <div class="team-grid" id="teamGrid"></div>
+    </section>
 
     <div class="scope-banner" id="scopeBanner">
       <strong>Análisis conceptual y visual (sin cálculos numéricos):</strong> Observa cada esquema con atención y selecciona la respuesta correcta. Las consignas están ordenadas en dificultad creciente e incluyen criterios de líneas de campo, tipo de carga, vector campo eléctrico, intensidad espacial del campo, fuerza eléctrica y trayectoria o movimiento según corresponda a la orientación.
@@ -599,7 +723,7 @@
         <div>
           <strong>Calificar evaluación y generar comprobante</strong>
           <div style="font-size:0.88rem; color:var(--text-muted);">
-            Calcula la nota en escala de 0 a 10, envía el registro a la planilla, genera el código para Classroom o CREA y habilita el ticket de salida en PDF con esquemas y retroalimentación.
+            Calcula la nota en escala de 0 a 10, envía el registro al Aula Virtual / planilla, genera el código de comprobante y habilita el ticket de salida en PDF con esquemas y retroalimentación.
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
@@ -612,9 +736,10 @@
     <section class="comprobante-card" id="comprobanteCard" aria-live="polite">
       <div class="score-big" id="notaFinal">Calificación: 0,0 / 10</div>
       <p id="resumenAciertos" style="margin-top:0.25rem; font-size:0.94rem;"></p>
+      <p id="resumenEquipo" style="margin-top:0.25rem; font-size:0.9rem; color:var(--text-muted); display:none;"></p>
 
       <div style="margin-top:0.75rem;">
-        <strong>Código de comprobante para Classroom o CREA:</strong><br />
+        <strong>Código de comprobante para Aula Virtual, Classroom o CREA:</strong><br />
         <span class="code-box" id="codigoCierre">---</span>
       </div>
       <div id="estadoPlanilla" style="margin-top:0.4rem; font-size:0.85rem; color:var(--text-muted);"></div>
@@ -628,16 +753,58 @@
 
   <script>
     (function () {
-      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_OwDj8uEnfy8LqG8ukdFo3CTvF91CAoV_Us1yZk1slak2BsEum3vTiW2XwH7LD8DrXg/exec";
+      const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec";
 
       const params = new URLSearchParams(window.location.search);
+      const urlApi = (params.get("api") || "").trim();
+      const API_URL = urlApi && urlApi.startsWith("https://") ? urlApi : DEFAULT_APPS_SCRIPT_URL;
+
+      const urlCI = (params.get("ci") || "").replace(/\D/g, "").trim();
+      const urlNombre = (params.get("nombre") || params.get("estudiante") || params.get("alumno") || "").trim();
+      const urlGrupo = (params.get("grupo") || "").trim();
+      const urlTarea = (params.get("tarea") || "").trim();
+      const urlActividad = (params.get("actividad") || "").trim();
+      const rawOrient = (params.get("orientacion") || "").trim();
+
+      function inferirOrientacion(orientParam, grupoParam) {
+        const o = orientParam.toLowerCase();
+        const g = grupoParam.toLowerCase();
+        if (o.includes("vida") || o === "cv") return "Ciencias de la Vida";
+        if (o.includes("tecnolog") || o === "ct") return "Ciencia y Tecnología";
+        if (g.includes("cv") || g.includes("vida") || g.includes("biolog")) return "Ciencias de la Vida";
+        return "Ciencia y Tecnología";
+      }
+
+      const defaultOrient = inferirOrientacion(rawOrient, urlGrupo);
+      const desdeAulaVirtual = Boolean(urlCI && urlNombre);
+
+      /* Parseo de ?companeros=ci1:Nombre 1|ci2:Nombre 2 */
+      function parseCompaneros(rawStr) {
+        if (!rawStr) return [];
+        return rawStr
+          .split("|")
+          .map((entry) => {
+            const idx = entry.indexOf(":");
+            if (idx === -1) return null;
+            const ci = entry.slice(0, idx).replace(/\D/g, "").trim();
+            const nombre = entry.slice(idx + 1).trim();
+            if (!ci || !nombre || ci === urlCI) return null;
+            return { ci, nombre };
+          })
+          .filter(Boolean);
+      }
+
+      const listaCompanerosDisponibles = parseCompaneros(params.get("companeros") || "");
+
       const state = {
-        nombre: params.get("nombre") || params.get("estudiante") || "",
+        ci: urlCI,
+        nombre: urlNombre,
         curso: params.get("curso") || "3.º EMS",
-        grupo: params.get("grupo") || "3.º CT",
-        orientacion: params.get("orientacion") || "Ciencia y Tecnología",
-        actividad: params.get("actividad") || "Campo eléctrico — Análisis conceptual",
-        tarea: params.get("tarea") || ""
+        grupo: urlGrupo || (defaultOrient === "Ciencias de la Vida" ? "3.º CV" : "3.º CT"),
+        orientacion: defaultOrient,
+        actividad: urlActividad || "Campo eléctrico — Análisis conceptual",
+        tarea: urlTarea || urlActividad || "Campo eléctrico — Análisis conceptual",
+        desdeAula: desdeAulaVirtual
       };
 
       let lastResult = null;
@@ -689,6 +856,22 @@
         document.getElementById("headerSub").textContent =
           `Física · ${state.curso} · ${state.orientacion} · Liceo I.P.O.L.L. · Prof. Ernesto Medeiros`;
 
+        if (state.ci) {
+          document.getElementById("chipCiWrap").style.display = "";
+          document.getElementById("chipCI").textContent = state.ci;
+        } else {
+          document.getElementById("chipCiWrap").style.display = "none";
+        }
+
+        if (state.desdeAula) {
+          document.getElementById("aulaBadgeBar").classList.add("visible");
+          document.getElementById("aulaCiBadge").textContent = `CI ${state.ci} · ${state.grupo}`;
+          document.getElementById("btnEditarIdent").style.display = "none";
+        } else {
+          document.getElementById("aulaBadgeBar").classList.remove("visible");
+          document.getElementById("btnEditarIdent").style.display = "";
+        }
+
         if (state.actividad) {
           document.getElementById("chipActividadWrap").style.display = "";
           document.getElementById("chipActividad").textContent = state.actividad;
@@ -707,11 +890,57 @@
 
       selOrient.addEventListener("change", () => {
         syncOrientacion(selOrient.value);
+        if (!urlGrupo) {
+          state.grupo = isCienciasDeLaVida() ? "3.º CV" : "3.º CT";
+        }
         refreshHeaderMeta();
         renderConsignas();
         document.getElementById("comprobanteCard").classList.remove("visible");
         lastResult = null;
       });
+
+      /* ================= SELECTOR DE COMPAÑEROS DE EQUIPO ================= */
+      function renderTeamSelector() {
+        const teamCard = document.getElementById("teamCard");
+        const teamGrid = document.getElementById("teamGrid");
+        const badge = document.getElementById("teamCountBadge");
+
+        if (!listaCompanerosDisponibles.length) {
+          teamCard.classList.remove("visible");
+          return;
+        }
+
+        teamCard.classList.add("visible");
+        teamGrid.innerHTML = listaCompanerosDisponibles
+          .map(
+            (mate) => `
+              <label class="mate-item">
+                <input type="checkbox" name="companero_equipo" value="${mate.ci}" data-nombre="${escapeHtml(mate.nombre)}" />
+                <span>${escapeHtml(mate.nombre)}</span>
+              </label>
+            `
+          )
+          .join("");
+
+        teamGrid.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+          chk.addEventListener("change", () => {
+            chk.closest(".mate-item").classList.toggle("checked", chk.checked);
+            const seleccionados = getSelectedCompaneros();
+            badge.textContent =
+              seleccionados.length === 0
+                ? "Trabajo individual"
+                : `Equipo: ${seleccionados.length + 1} integrantes`;
+          });
+        });
+      }
+
+      function getSelectedCompaneros() {
+        const boxes = document.querySelectorAll('input[name="companero_equipo"]:checked');
+        return Array.from(boxes).map((chk) => ({
+          ci: chk.value,
+          nombre: chk.dataset.nombre || ""
+        }));
+      }
 
       /* ================= VENTANA EMERGENTE INICIAL Y GUÍA DOCENTE ================= */
       const identModal = document.getElementById("identModal");
@@ -719,18 +948,23 @@
 
       function abrirModalIdent() {
         document.getElementById("inputNombre").value = state.nombre;
+        document.getElementById("inputCI").value = state.ci;
         document.getElementById("inputGrupo").value = state.grupo;
         modalOrient.value = state.orientacion;
         identModal.classList.add("open");
       }
 
-      if (!state.nombre.trim()) {
+      /* Solo muestra el modal de identificación si NO viene autenticado desde el Aula Virtual */
+      if (!state.desdeAula && !state.nombre.trim()) {
         identModal.classList.add("open");
       }
 
       document.getElementById("btnSaltar").addEventListener("click", () => {
         const prevOrient = state.orientacion;
         syncOrientacion(modalOrient.value);
+        if (!urlGrupo && prevOrient !== state.orientacion) {
+          state.grupo = isCienciasDeLaVida() ? "3.º CV" : "3.º CT";
+        }
         refreshHeaderMeta();
         if (prevOrient !== state.orientacion) renderConsignas();
         identModal.classList.remove("open");
@@ -738,11 +972,17 @@
 
       document.getElementById("btnGuardarIdent").addEventListener("click", () => {
         const n = document.getElementById("inputNombre").value.trim();
+        const ciManual = document.getElementById("inputCI").value.replace(/\D/g, "").trim();
         const g = document.getElementById("inputGrupo").value.trim();
         const prevOrient = state.orientacion;
         if (n) state.nombre = n;
-        if (g) state.grupo = g;
+        state.ci = ciManual;
         syncOrientacion(modalOrient.value);
+        if (g) {
+          state.grupo = g;
+        } else if (!urlGrupo && prevOrient !== state.orientacion) {
+          state.grupo = isCienciasDeLaVida() ? "3.º CV" : "3.º CT";
+        }
         refreshHeaderMeta();
         if (prevOrient !== state.orientacion) renderConsignas();
         identModal.classList.remove("open");
@@ -919,7 +1159,6 @@
         `;
       }
 
-      /* Esquema distinto para Consigna 7: líneas radiales alrededor de una carga única con puntos a distinta distancia */
       function svgRadialDistancePoints() {
         const cx = 115, cy = 78;
         let spokes = "";
@@ -1243,7 +1482,7 @@
         return Number(val).toFixed(1).replace(".", ",");
       }
 
-      /* ================= CALIFICACIÓN Y ENVÍO A PLANILLA ================= */
+      /* ================= CALIFICACIÓN Y ENVÍO AL AULA VIRTUAL / PLANILLA ================= */
       document.getElementById("evalForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const activeList = getActiveConsignas();
@@ -1286,46 +1525,86 @@
           });
         });
 
-        const nota = (aciertos / activeList.length) * 10;
+        const notaNumerica = Number(((aciertos / activeList.length) * 10).toFixed(1));
+        const notaFormateada = formatGrade(notaNumerica);
         const codigo =
           "CE-" +
           Date.now().toString(36).toUpperCase() +
           "-" +
           Math.random().toString(36).substring(2, 6).toUpperCase();
 
+        const companerosSeleccionados = getSelectedCompaneros();
+
         lastResult = {
           fechaHora: new Date().toISOString(),
           codigoComprobante: codigo,
+          ci: state.ci || "",
           estudiante: state.nombre.trim() || "Exploración libre",
           curso: state.curso,
           grupo: state.grupo,
           orientacion: state.orientacion,
           actividad: state.actividad,
           tarea: state.tarea,
-          nota: formatGrade(nota),
+          nota: notaFormateada,
+          notaNumerica,
           aciertos: `${aciertos}/${activeList.length}`,
+          companeros: companerosSeleccionados,
           respuestas: detalle
         };
 
-        document.getElementById("notaFinal").textContent = `Calificación: ${formatGrade(nota)} / 10`;
+        document.getElementById("notaFinal").textContent = `Calificación: ${notaFormateada} / 10`;
         document.getElementById("resumenAciertos").textContent =
-          `Respuestas correctas: ${aciertos} de ${activeList.length} (${state.orientacion}). Copia el código para Classroom o CREA y descarga tu ticket en PDF con los esquemas.`;
+          `Respuestas correctas: ${aciertos} de ${activeList.length} (${state.orientacion}). Conserva el código o descarga tu ticket en PDF con los esquemas.`;
+
+        const resumenEquipo = document.getElementById("resumenEquipo");
+        if (companerosSeleccionados.length > 0) {
+          resumenEquipo.style.display = "block";
+          resumenEquipo.textContent =
+            `Equipo registrado: ${lastResult.estudiante} + ${companerosSeleccionados.map((c) => c.nombre).join(", ")}.`;
+        } else {
+          resumenEquipo.style.display = "none";
+        }
+
         document.getElementById("codigoCierre").textContent = codigo;
         document.getElementById("comprobanteCard").classList.add("visible");
 
         const estadoPlanilla = document.getElementById("estadoPlanilla");
-        if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://")) {
-          estadoPlanilla.textContent = "Enviando registro a la planilla...";
+        const payloadAula = {
+          action: "guardar_evaluacion",
+          fechaHora: lastResult.fechaHora,
+          ci: state.ci || "",
+          estudiante: lastResult.estudiante,
+          grupo: state.grupo,
+          orientacion: state.orientacion,
+          tarea: state.tarea || state.actividad,
+          calificacion: notaNumerica,
+          nota: notaFormateada,
+          correctas: aciertos,
+          totalPreguntas: activeList.length,
+          codigoCierre: codigo,
+          companeros: companerosSeleccionados,
+          detalleRespuestas: detalle.map((d) => ({
+            item: d.num,
+            correcto: d.correcto,
+            elegida: d.respuestaElegida,
+            correcta: d.respuestaCorrecta
+          }))
+        };
+
+        if (API_URL && API_URL.startsWith("https://")) {
+          estadoPlanilla.textContent = "Registrando calificación en el Aula Virtual...";
           try {
-            await fetch(APPS_SCRIPT_URL, {
+            await fetch(API_URL, {
               method: "POST",
               mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(lastResult)
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payloadAula)
             });
-            estadoPlanilla.textContent = "Registro enviado a la planilla mediante Google Apps Script.";
+            estadoPlanilla.textContent = state.desdeAula
+              ? "Calificación enviada al Aula Virtual (CURSO3ROEMS)."
+              : "Registro enviado a la planilla docente.";
           } catch (_) {
-            estadoPlanilla.textContent = "No se pudo confirmar el envío a la planilla; conserva tu código y tu ticket en PDF.";
+            estadoPlanilla.textContent = "No se pudo confirmar la conexión; conserva tu código de comprobante y tu ticket en PDF.";
           }
         } else {
           estadoPlanilla.textContent = "Respaldo local listo.";
@@ -1364,6 +1643,11 @@
           dateStyle: "short",
           timeStyle: "short"
         });
+
+        const equipoTxt =
+          lastResult.companeros && lastResult.companeros.length > 0
+            ? `${lastResult.estudiante} (Equipo: ${lastResult.companeros.map((c) => c.nombre).join(", ")})`
+            : lastResult.estudiante;
 
         const filasHtml = lastResult.respuestas
           .map((d) => {
@@ -1548,9 +1832,9 @@
             </div>
 
             <div class="datos-grid">
-              <div><strong>Estudiante:</strong> ${escapeHtml(lastResult.estudiante)}</div>
+              <div><strong>Estudiante:</strong> ${escapeHtml(equipoTxt)}</div>
               <div><strong>Código:</strong> <span class="mono">${escapeHtml(lastResult.codigoComprobante)}</span></div>
-              <div><strong>Curso y grupo:</strong> ${escapeHtml(lastResult.curso)} · ${escapeHtml(lastResult.grupo)}</div>
+              <div><strong>Curso y grupo:</strong> ${escapeHtml(lastResult.curso)} · ${escapeHtml(lastResult.grupo)}${lastResult.ci ? ` (CI ${escapeHtml(lastResult.ci)})` : ""}</div>
               <div><strong>Orientación:</strong> ${escapeHtml(lastResult.orientacion)}</div>
               <div><strong>Fecha y hora:</strong> ${escapeHtml(fechaHoraUY)}</div>
               <div><strong>Tarea:</strong> ${escapeHtml(lastResult.tarea || "Evaluación conceptual")}</div>
@@ -1582,6 +1866,7 @@
       });
 
       refreshHeaderMeta();
+      renderTeamSelector();
       renderConsignas();
     })();
   </script>
